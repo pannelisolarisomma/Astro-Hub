@@ -3,20 +3,39 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Astro Controller API - bridges mobile app to INDI, PHD2, and KStars/Ekos
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: connection
+    description: Connection management for INDI, PHD2, KStars
+  - name: devices
+    description: INDI device management
+  - name: camera
+    description: Camera capture and live view
+  - name: mount
+    description: Telescope mount control
+  - name: focuser
+    description: Focuser control
+  - name: filterwheel
+    description: Filter wheel control
+  - name: guiding
+    description: PHD2 autoguiding
+  - name: sequence
+    description: Imaging sequence automation
+  - name: targets
+    description: Sky target search
+  - name: settings
+    description: Connection and profile settings
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,659 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /connection/status:
+    get:
+      operationId: getConnectionStatus
+      tags: [connection]
+      summary: Get overall connection status for all services
+      responses:
+        "200":
+          description: Connection status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionStatus"
+
+  /connection/indi/connect:
+    post:
+      operationId: connectIndi
+      tags: [connection]
+      summary: Connect to INDI server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IndiConnectRequest"
+      responses:
+        "200":
+          description: Connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /connection/indi/disconnect:
+    post:
+      operationId: disconnectIndi
+      tags: [connection]
+      summary: Disconnect from INDI server
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionResult"
+
+  /connection/phd2/connect:
+    post:
+      operationId: connectPhd2
+      tags: [connection]
+      summary: Connect to PHD2 guiding software
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Phd2ConnectRequest"
+      responses:
+        "200":
+          description: Connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /connection/phd2/disconnect:
+    post:
+      operationId: disconnectPhd2
+      tags: [connection]
+      summary: Disconnect from PHD2
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionResult"
+
+  /connection/ekos/connect:
+    post:
+      operationId: connectEkos
+      tags: [connection]
+      summary: Connect to KStars/Ekos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EkosConnectRequest"
+      responses:
+        "200":
+          description: Connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /connection/ekos/disconnect:
+    post:
+      operationId: disconnectEkos
+      tags: [connection]
+      summary: Disconnect from KStars/Ekos
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionResult"
+
+  /devices:
+    get:
+      operationId: listDevices
+      tags: [devices]
+      summary: List all connected INDI devices
+      responses:
+        "200":
+          description: Device list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IndiDevice"
+
+  /devices/{deviceName}/properties:
+    get:
+      operationId: getDeviceProperties
+      tags: [devices]
+      summary: Get all properties of an INDI device
+      parameters:
+        - name: deviceName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Device properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IndiProperty"
+    post:
+      operationId: setDeviceProperty
+      tags: [devices]
+      summary: Set a property on an INDI device
+      parameters:
+        - name: deviceName
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetPropertyRequest"
+      responses:
+        "200":
+          description: Property set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /camera/status:
+    get:
+      operationId: getCameraStatus
+      tags: [camera]
+      summary: Get current camera status and settings
+      responses:
+        "200":
+          description: Camera status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CameraStatus"
+
+  /camera/capture:
+    post:
+      operationId: startCapture
+      tags: [camera]
+      summary: Start a single or batch capture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptureRequest"
+      responses:
+        "200":
+          description: Capture started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureResult"
+    delete:
+      operationId: abortCapture
+      tags: [camera]
+      summary: Abort current capture
+      responses:
+        "200":
+          description: Capture aborted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /camera/live-view/start:
+    post:
+      operationId: startLiveView
+      tags: [camera]
+      summary: Start camera live view streaming
+      responses:
+        "200":
+          description: Live view started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /camera/live-view/stop:
+    post:
+      operationId: stopLiveView
+      tags: [camera]
+      summary: Stop camera live view streaming
+      responses:
+        "200":
+          description: Live view stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /mount/status:
+    get:
+      operationId: getMountStatus
+      tags: [mount]
+      summary: Get current mount status, position, and tracking info
+      responses:
+        "200":
+          description: Mount status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MountStatus"
+
+  /mount/goto:
+    post:
+      operationId: mountGoto
+      tags: [mount]
+      summary: Slew mount to target coordinates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GotoRequest"
+      responses:
+        "200":
+          description: Slew started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /mount/park:
+    post:
+      operationId: parkMount
+      tags: [mount]
+      summary: Park the mount
+      responses:
+        "200":
+          description: Parking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /mount/unpark:
+    post:
+      operationId: unparkMount
+      tags: [mount]
+      summary: Unpark the mount
+      responses:
+        "200":
+          description: Unparked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /mount/track:
+    post:
+      operationId: setMountTracking
+      tags: [mount]
+      summary: Start or stop mount tracking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrackingRequest"
+      responses:
+        "200":
+          description: Tracking state changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /mount/abort:
+    post:
+      operationId: abortMount
+      tags: [mount]
+      summary: Abort current slew
+      responses:
+        "200":
+          description: Slew aborted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /focuser/status:
+    get:
+      operationId: getFocuserStatus
+      tags: [focuser]
+      summary: Get focuser position and status
+      responses:
+        "200":
+          description: Focuser status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocuserStatus"
+
+  /focuser/move:
+    post:
+      operationId: moveFocuser
+      tags: [focuser]
+      summary: Move focuser to absolute or relative position
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FocuserMoveRequest"
+      responses:
+        "200":
+          description: Moving
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /focuser/autofocus:
+    post:
+      operationId: startAutofocus
+      tags: [focuser]
+      summary: Start Ekos autofocus routine
+      responses:
+        "200":
+          description: Autofocus started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /filterwheel/status:
+    get:
+      operationId: getFilterWheelStatus
+      tags: [filterwheel]
+      summary: Get filter wheel position and available filters
+      responses:
+        "200":
+          description: Filter wheel status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FilterWheelStatus"
+
+  /filterwheel/position:
+    post:
+      operationId: setFilterPosition
+      tags: [filterwheel]
+      summary: Move filter wheel to a filter position
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FilterPositionRequest"
+      responses:
+        "200":
+          description: Moving
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /guiding/status:
+    get:
+      operationId: getGuidingStatus
+      tags: [guiding]
+      summary: Get PHD2 guiding status and current RMS errors
+      responses:
+        "200":
+          description: Guiding status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuidingStatus"
+
+  /guiding/start:
+    post:
+      operationId: startGuiding
+      tags: [guiding]
+      summary: Start PHD2 guiding
+      responses:
+        "200":
+          description: Guiding started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /guiding/stop:
+    post:
+      operationId: stopGuiding
+      tags: [guiding]
+      summary: Stop PHD2 guiding
+      responses:
+        "200":
+          description: Guiding stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /guiding/calibrate:
+    post:
+      operationId: startGuidingCalibration
+      tags: [guiding]
+      summary: Start PHD2 calibration
+      responses:
+        "200":
+          description: Calibration started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /guiding/dither:
+    post:
+      operationId: ditherGuiding
+      tags: [guiding]
+      summary: Send dither command to PHD2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DitherRequest"
+      responses:
+        "200":
+          description: Dither sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /guiding/graph:
+    get:
+      operationId: getGuidingGraph
+      tags: [guiding]
+      summary: Get recent guiding data points for graph display
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Guiding data points
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuidingGraph"
+
+  /sequence:
+    get:
+      operationId: getSequence
+      tags: [sequence]
+      summary: Get current imaging sequence and progress
+      responses:
+        "200":
+          description: Current sequence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sequence"
+    post:
+      operationId: createSequence
+      tags: [sequence]
+      summary: Create and start a new imaging sequence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SequenceRequest"
+      responses:
+        "200":
+          description: Sequence created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sequence"
+    delete:
+      operationId: stopSequence
+      tags: [sequence]
+      summary: Stop current sequence
+      responses:
+        "200":
+          description: Sequence stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /sequence/history:
+    get:
+      operationId: getSequenceHistory
+      tags: [sequence]
+      summary: Get list of past imaging sessions
+      responses:
+        "200":
+          description: Session history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionSummary"
+
+  /targets/search:
+    get:
+      operationId: searchTargets
+      tags: [targets]
+      summary: Search sky targets by name or catalog number
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Matching targets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkyTarget"
+
+  /targets/visible:
+    get:
+      operationId: getVisibleTargets
+      tags: [targets]
+      summary: Get well-positioned targets visible tonight
+      responses:
+        "200":
+          description: Tonight's best targets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkyTarget"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get connection and profile settings
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+    post:
+      operationId: saveSettings
+      tags: [settings]
+      summary: Save connection and profile settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSettings"
+      responses:
+        "200":
+          description: Settings saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+
+  /sky/overview:
+    get:
+      operationId: getSkyOverview
+      tags: [targets]
+      summary: Get sky overview - moon phase, sunrise/sunset, seeing conditions
+      responses:
+        "200":
+          description: Sky overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkyOverview"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +703,622 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error, message]
+
+    ActionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    ConnectionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        host:
+          type: string
+        port:
+          type: integer
+      required: [success]
+
+    ConnectionStatus:
+      type: object
+      properties:
+        indi:
+          $ref: "#/components/schemas/ServiceConnectionState"
+        phd2:
+          $ref: "#/components/schemas/ServiceConnectionState"
+        ekos:
+          $ref: "#/components/schemas/ServiceConnectionState"
+      required: [indi, phd2, ekos]
+
+    ServiceConnectionState:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        host:
+          type: string
+        port:
+          type: integer
+        lastError:
+          type: string
+      required: [connected]
+
+    IndiConnectRequest:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+          default: 7624
+      required: [host]
+
+    Phd2ConnectRequest:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+          default: 4400
+      required: [host]
+
+    EkosConnectRequest:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+          default: 8624
+      required: [host]
+
+    IndiDevice:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [camera, mount, focuser, filterwheel, guider, weather, dome, generic]
+        connected:
+          type: boolean
+        driver:
+          type: string
+      required: [name, type, connected]
+
+    IndiProperty:
+      type: object
+      properties:
+        name:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [number, text, switch, light, blob]
+        state:
+          type: string
+          enum: [Idle, Ok, Busy, Alert]
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              label:
+                type: string
+              value:
+                type: string
+            required: [name, value]
+      required: [name, type, state, values]
+
+    SetPropertyRequest:
+      type: object
+      properties:
+        property:
+          type: string
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: string
+            required: [name, value]
+      required: [property, values]
+
+    CameraStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        deviceName:
+          type: string
+        capturing:
+          type: boolean
+        liveView:
+          type: boolean
+        temperature:
+          type: number
+        targetTemperature:
+          type: number
+        coolerEnabled:
+          type: boolean
+        coolerPower:
+          type: number
+        exposureProgress:
+          type: number
+          description: 0-100 percent
+        remainingTime:
+          type: number
+          description: seconds remaining
+        iso:
+          type: integer
+        gain:
+          type: number
+        binningX:
+          type: integer
+        binningY:
+          type: integer
+        frameType:
+          type: string
+          enum: [Light, Dark, Flat, Bias]
+        lastImageUrl:
+          type: string
+      required: [connected, capturing, liveView]
+
+    CaptureRequest:
+      type: object
+      properties:
+        exposure:
+          type: number
+          description: Exposure time in seconds
+        gain:
+          type: number
+        iso:
+          type: integer
+        binningX:
+          type: integer
+          default: 1
+        binningY:
+          type: integer
+          default: 1
+        frameType:
+          type: string
+          enum: [Light, Dark, Flat, Bias]
+          default: Light
+        count:
+          type: integer
+          default: 1
+        filter:
+          type: string
+      required: [exposure]
+
+    CaptureResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        captureId:
+          type: string
+        message:
+          type: string
+      required: [success]
+
+    MountStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        deviceName:
+          type: string
+        tracking:
+          type: boolean
+        parked:
+          type: boolean
+        slewing:
+          type: boolean
+        ra:
+          type: number
+          description: Right ascension in hours
+        dec:
+          type: number
+          description: Declination in degrees
+        az:
+          type: number
+          description: Azimuth in degrees
+        alt:
+          type: number
+          description: Altitude in degrees
+        trackingMode:
+          type: string
+          enum: [Sidereal, Solar, Lunar, None]
+        pierSide:
+          type: string
+          enum: [East, West, Unknown]
+      required: [connected, tracking, parked, slewing]
+
+    GotoRequest:
+      type: object
+      properties:
+        ra:
+          type: number
+          description: Right ascension in hours (0-24)
+        dec:
+          type: number
+          description: Declination in degrees (-90 to 90)
+        targetName:
+          type: string
+      required: [ra, dec]
+
+    TrackingRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        mode:
+          type: string
+          enum: [Sidereal, Solar, Lunar]
+      required: [enabled]
+
+    FocuserStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        deviceName:
+          type: string
+        position:
+          type: integer
+        maxPosition:
+          type: integer
+        moving:
+          type: boolean
+        temperature:
+          type: number
+        autoFocusRunning:
+          type: boolean
+        lastAutoFocusResult:
+          type: string
+          enum: [success, failed, none]
+      required: [connected, moving]
+
+    FocuserMoveRequest:
+      type: object
+      properties:
+        position:
+          type: integer
+          description: Absolute position
+        relative:
+          type: integer
+          description: Relative steps (positive = out, negative = in)
+
+    FilterWheelStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        deviceName:
+          type: string
+        currentPosition:
+          type: integer
+        filters:
+          type: array
+          items:
+            type: object
+            properties:
+              position:
+                type: integer
+              name:
+                type: string
+            required: [position, name]
+        moving:
+          type: boolean
+      required: [connected, moving]
+
+    FilterPositionRequest:
+      type: object
+      properties:
+        position:
+          type: integer
+      required: [position]
+
+    GuidingStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        state:
+          type: string
+          enum: [Stopped, Selected, Calibrating, Guiding, LostLock, Paused, Looping]
+        rmsTotal:
+          type: number
+          description: Total RMS error in arcseconds
+        rmsRa:
+          type: number
+          description: RA RMS error in arcseconds
+        rmsDec:
+          type: number
+          description: Dec RMS error in arcseconds
+        snr:
+          type: number
+          description: Guide star SNR
+        starMass:
+          type: number
+        pixelScale:
+          type: number
+          description: arcsec/pixel
+        calibrated:
+          type: boolean
+      required: [connected, state]
+
+    DitherRequest:
+      type: object
+      properties:
+        pixels:
+          type: number
+          default: 3.0
+        raOnly:
+          type: boolean
+          default: false
+        settle:
+          type: object
+          properties:
+            pixels:
+              type: number
+              default: 1.5
+            time:
+              type: number
+              default: 8.0
+            timeout:
+              type: number
+              default: 40.0
+      required: [pixels]
+
+    GuidingGraph:
+      type: object
+      properties:
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuidingPoint"
+        rmsRa:
+          type: number
+        rmsDec:
+          type: number
+        rmsTotal:
+          type: number
+      required: [points]
+
+    GuidingPoint:
+      type: object
+      properties:
+        timestamp:
+          type: number
+        raError:
+          type: number
+        decError:
+          type: number
+        raCorrection:
+          type: number
+        decCorrection:
+          type: number
+        snr:
+          type: number
+      required: [timestamp, raError, decError]
+
+    Sequence:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [idle, running, paused, completed, failed, aborted]
+        targetName:
+          type: string
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/SequenceJob"
+        currentJobIndex:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+      required: [id, status, jobs]
+
+    SequenceJob:
+      type: object
+      properties:
+        id:
+          type: string
+        filter:
+          type: string
+        exposure:
+          type: number
+        count:
+          type: integer
+        completed:
+          type: integer
+        frameType:
+          type: string
+          enum: [Light, Dark, Flat, Bias]
+        gain:
+          type: number
+        binning:
+          type: integer
+          default: 1
+        status:
+          type: string
+          enum: [pending, running, completed, failed]
+      required: [id, exposure, count, completed, frameType, status]
+
+    SequenceRequest:
+      type: object
+      properties:
+        targetName:
+          type: string
+        ra:
+          type: number
+        dec:
+          type: number
+        jobs:
+          type: array
+          items:
+            type: object
+            properties:
+              filter:
+                type: string
+              exposure:
+                type: number
+              count:
+                type: integer
+              frameType:
+                type: string
+                enum: [Light, Dark, Flat, Bias]
+              gain:
+                type: number
+              binning:
+                type: integer
+                default: 1
+            required: [exposure, count, frameType]
+      required: [jobs]
+
+    SessionSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        targetName:
+          type: string
+        date:
+          type: string
+          format: date
+        totalFrames:
+          type: integer
+        totalTime:
+          type: number
+          description: Total integration time in seconds
+        filters:
+          type: array
+          items:
+            type: string
+      required: [id, date, totalFrames, totalTime]
+
+    SkyTarget:
+      type: object
+      properties:
+        name:
+          type: string
+        catalogId:
+          type: string
+        type:
+          type: string
+          enum: [galaxy, nebula, cluster, star, planet, asteroid, comet, other]
+        ra:
+          type: number
+        dec:
+          type: number
+        magnitude:
+          type: number
+        size:
+          type: number
+          description: Angular size in arcminutes
+        altitude:
+          type: number
+          description: Current altitude in degrees
+        azimuth:
+          type: number
+        riseTime:
+          type: string
+        setTime:
+          type: string
+        transitTime:
+          type: string
+        imageUrl:
+          type: string
+      required: [name, type, ra, dec]
+
+    SkyOverview:
+      type: object
+      properties:
+        moonPhase:
+          type: number
+          description: 0-100 percent illuminated
+        moonRise:
+          type: string
+        moonSet:
+          type: string
+        sunSet:
+          type: string
+        astronomicalTwilightEnd:
+          type: string
+        astronomicalTwilightStart:
+          type: string
+        darkness:
+          type: number
+          description: Hours of astronomical darkness
+        temperature:
+          type: number
+        humidity:
+          type: number
+        seeing:
+          type: number
+          description: Estimated seeing in arcseconds
+      required: [moonPhase, darkness]
+
+    AppSettings:
+      type: object
+      properties:
+        indiHost:
+          type: string
+        indiPort:
+          type: integer
+          default: 7624
+        phd2Host:
+          type: string
+        phd2Port:
+          type: integer
+          default: 4400
+        ekosHost:
+          type: string
+        ekosPort:
+          type: integer
+          default: 8624
+        latitude:
+          type: number
+        longitude:
+          type: number
+        elevation:
+          type: number
+        autoConnect:
+          type: boolean
+          default: false
+        imageSavePath:
+          type: string
+      required: []

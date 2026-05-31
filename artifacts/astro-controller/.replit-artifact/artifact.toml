@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Astro Controller"
+version = "1.0.0"
+id = "artifacts/astro-controller"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 25154
+
+[services.development]
+run = "pnpm --filter @workspace/astro-controller run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/astro-controller", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/astro-controller", "run", "serve" ]
+
+[services.env]
+PORT = "25154"
+BASE_PATH = "/"
