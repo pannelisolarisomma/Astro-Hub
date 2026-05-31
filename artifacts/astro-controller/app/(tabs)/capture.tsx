@@ -2,12 +2,15 @@ import React from "react";
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useColors } from "@/hooks/useColors";
 import { Ionicons } from "@expo/vector-icons";
-import { useGetCameraStatus, useGetSequenceHistory } from "@workspace/api-client-react";
+import { useRouter } from "expo-router";
+import { useGetCameraStatus, useGetSequenceHistory, useGetCameraLatestImage } from "@workspace/api-client-react";
 
 export default function CaptureScreen() {
   const colors = useColors();
+  const router = useRouter();
   const { data: camera } = useGetCameraStatus({ query: { refetchInterval: 2000 } });
   const { data: history, isLoading: historyLoading } = useGetSequenceHistory();
+  const { data: latestImage } = useGetCameraLatestImage({ query: { refetchInterval: 5000 } });
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentInsetAdjustmentBehavior="automatic">
@@ -34,6 +37,20 @@ export default function CaptureScreen() {
           </View>
           <TouchableOpacity style={[styles.captureBtn, { backgroundColor: camera?.capturing ? colors.destructive : colors.primary }]}>
             <Text style={styles.captureBtnText}>{camera?.capturing ? "Stop" : "Capture"}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.viewImageBtn, { backgroundColor: colors.card, borderColor: colors.primary, borderWidth: 1.5 }]}
+            onPress={() => router.push("/camera-view")}
+          >
+            <Ionicons name="telescope-outline" size={16} color={colors.primary} />
+            <Text style={[styles.viewImageBtnText, { color: colors.primary }]}>
+              View Last Image
+              {latestImage?.hasImage && latestImage?.timestamp
+                ? `  ·  ${new Date(latestImage.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                : ""}
+            </Text>
+            <Ionicons name="chevron-forward" size={14} color={colors.primary} />
           </TouchableOpacity>
         </View>
 
@@ -97,6 +114,21 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 18,
     fontWeight: "700",
+  },
+  viewImageBtn: {
+    width: "100%",
+    padding: 14,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  viewImageBtnText: {
+    fontSize: 14,
+    fontWeight: "600",
+    flex: 1,
+    textAlign: "center",
   },
   historyList: {
     gap: 12,

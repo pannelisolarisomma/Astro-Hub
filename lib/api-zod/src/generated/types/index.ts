@@ -32,6 +32,8 @@ export * from './guidingPoint';
 export * from './guidingStatus';
 export * from './guidingStatusState';
 export * from './healthStatus';
+export * from './imageMetadata';
+export * from './imageStats';
 export * from './indiConnectRequest';
 export * from './indiDevice';
 export * from './indiDeviceType';

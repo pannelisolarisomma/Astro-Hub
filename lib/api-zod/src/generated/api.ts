@@ -241,6 +241,40 @@ export const AbortCaptureResponse = zod.object({
 
 
 /**
+ * @summary Get metadata about the latest captured image
+ */
+export const GetCameraLatestImageResponse = zod.object({
+  "hasImage": zod.boolean(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "mean": zod.number().optional(),
+  "min": zod.number().optional(),
+  "max": zod.number().optional(),
+  "timestamp": zod.coerce.date().optional(),
+  "format": zod.string().optional(),
+  "filePath": zod.string().optional(),
+  "exposure": zod.number().optional(),
+  "gain": zod.number().optional(),
+  "filter": zod.string().optional(),
+  "frameType": zod.string().optional()
+})
+
+
+/**
+ * @summary Get pixel statistics and histogram data for the last image
+ */
+export const GetCameraImageStatsResponse = zod.object({
+  "mean": zod.number(),
+  "median": zod.number(),
+  "min": zod.number(),
+  "max": zod.number(),
+  "stdDev": zod.number(),
+  "histogram": zod.array(zod.number()),
+  "histogramBins": zod.number()
+})
+
+
+/**
  * @summary Start camera live view streaming
  */
 export const StartLiveViewResponse = zod.object({

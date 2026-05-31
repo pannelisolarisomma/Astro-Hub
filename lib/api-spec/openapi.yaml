@@ -273,6 +273,32 @@ paths:
               schema:
                 $ref: "#/components/schemas/ActionResult"
 
+  /camera/image/latest:
+    get:
+      operationId: getCameraLatestImage
+      tags: [camera]
+      summary: Get metadata about the latest captured image
+      responses:
+        "200":
+          description: Latest image metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageMetadata"
+
+  /camera/image/stats:
+    get:
+      operationId: getCameraImageStats
+      tags: [camera]
+      summary: Get pixel statistics and histogram data for the last image
+      responses:
+        "200":
+          description: Image statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageStats"
+
   /camera/live-view/start:
     post:
       operationId: startLiveView
@@ -1291,6 +1317,59 @@ components:
           type: number
           description: Estimated seeing in arcseconds
       required: [moonPhase, darkness]
+
+    ImageMetadata:
+      type: object
+      properties:
+        hasImage:
+          type: boolean
+        width:
+          type: integer
+        height:
+          type: integer
+        mean:
+          type: number
+        min:
+          type: number
+        max:
+          type: number
+        timestamp:
+          type: string
+          format: date-time
+        format:
+          type: string
+        filePath:
+          type: string
+        exposure:
+          type: number
+        gain:
+          type: number
+        filter:
+          type: string
+        frameType:
+          type: string
+      required: [hasImage]
+
+    ImageStats:
+      type: object
+      properties:
+        mean:
+          type: number
+        median:
+          type: number
+        min:
+          type: number
+        max:
+          type: number
+        stdDev:
+          type: number
+        histogram:
+          type: array
+          items:
+            type: integer
+        histogramBins:
+          type: integer
+      required: [mean, median, min, max, stdDev, histogram, histogramBins]
 
     AppSettings:
       type: object

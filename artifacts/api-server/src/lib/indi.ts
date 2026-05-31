@@ -90,10 +90,13 @@ class IndiClient extends EventEmitter {
 
       this.socket.on("error", (err) => {
         clearTimeout(timeout);
+        const wasConnecting = !this._connected;
         this._connected = false;
         logger.error({ err }, "INDI socket error");
-        if (!this._connected) reject(err);
-        this.emit("error", err);
+        if (wasConnecting) {
+          reject(err);
+        }
+        // Do NOT re-emit the error — unhandled EventEmitter errors crash Node.js
       });
 
       this.socket.on("close", () => {

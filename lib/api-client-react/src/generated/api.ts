@@ -39,6 +39,8 @@ import type {
   GuidingGraph,
   GuidingStatus,
   HealthStatus,
+  ImageMetadata,
+  ImageStats,
   IndiConnectRequest,
   IndiDevice,
   IndiProperty,
@@ -1086,6 +1088,160 @@ export const useAbortCapture = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getAbortCaptureMutationOptions(options));
     }
+
+export const getGetCameraLatestImageUrl = () => {
+
+
+
+
+  return `/api/camera/image/latest`
+}
+
+/**
+ * @summary Get metadata about the latest captured image
+ */
+export const getCameraLatestImage = async ( options?: RequestInit): Promise<ImageMetadata> => {
+
+  return customFetch<ImageMetadata>(getGetCameraLatestImageUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCameraLatestImageQueryKey = () => {
+    return [
+    `/api/camera/image/latest`
+    ] as const;
+    }
+
+
+export const getGetCameraLatestImageQueryOptions = <TData = Awaited<ReturnType<typeof getCameraLatestImage>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraLatestImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCameraLatestImageQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCameraLatestImage>>> = ({ signal }) => getCameraLatestImage({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCameraLatestImage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCameraLatestImageQueryResult = NonNullable<Awaited<ReturnType<typeof getCameraLatestImage>>>
+export type GetCameraLatestImageQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get metadata about the latest captured image
+ */
+
+export function useGetCameraLatestImage<TData = Awaited<ReturnType<typeof getCameraLatestImage>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraLatestImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCameraLatestImageQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetCameraImageStatsUrl = () => {
+
+
+
+
+  return `/api/camera/image/stats`
+}
+
+/**
+ * @summary Get pixel statistics and histogram data for the last image
+ */
+export const getCameraImageStats = async ( options?: RequestInit): Promise<ImageStats> => {
+
+  return customFetch<ImageStats>(getGetCameraImageStatsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCameraImageStatsQueryKey = () => {
+    return [
+    `/api/camera/image/stats`
+    ] as const;
+    }
+
+
+export const getGetCameraImageStatsQueryOptions = <TData = Awaited<ReturnType<typeof getCameraImageStats>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraImageStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCameraImageStatsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCameraImageStats>>> = ({ signal }) => getCameraImageStats({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCameraImageStats>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCameraImageStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getCameraImageStats>>>
+export type GetCameraImageStatsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get pixel statistics and histogram data for the last image
+ */
+
+export function useGetCameraImageStats<TData = Awaited<ReturnType<typeof getCameraImageStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraImageStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCameraImageStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getStartLiveViewUrl = () => {
 

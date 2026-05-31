@@ -478,6 +478,32 @@ export interface SkyOverview {
   seeing?: number;
 }
 
+export interface ImageMetadata {
+  hasImage: boolean;
+  width?: number;
+  height?: number;
+  mean?: number;
+  min?: number;
+  max?: number;
+  timestamp?: string;
+  format?: string;
+  filePath?: string;
+  exposure?: number;
+  gain?: number;
+  filter?: string;
+  frameType?: string;
+}
+
+export interface ImageStats {
+  mean: number;
+  median: number;
+  min: number;
+  max: number;
+  stdDev: number;
+  histogram: number[];
+  histogramBins: number;
+}
+
 export interface AppSettings {
   indiHost?: string;
   indiPort?: number;
