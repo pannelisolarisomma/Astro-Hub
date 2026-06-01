@@ -17,7 +17,7 @@ function NativeTabLayout() {
         <Label>Dashboard</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="equipment">
-        <Icon sf={{ default: "telescope", selected: "telescope.fill" }} />
+        <Icon sf={{ default: "binoculars", selected: "binoculars.fill" }} />
         <Label>Equipment</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="capture">

@@ -144,4 +144,75 @@ router.post("/mount/abort", async (req, res): Promise<void> => {
   }
 });
 
+const JOG_MOTION_MAP: Record<string, { prop: string; name: string }> = {
+  N: { prop: "TELESCOPE_MOTION_NS", name: "MOTION_NORTH" },
+  S: { prop: "TELESCOPE_MOTION_NS", name: "MOTION_SOUTH" },
+  E: { prop: "TELESCOPE_MOTION_WE", name: "MOTION_EAST" },
+  W: { prop: "TELESCOPE_MOTION_WE", name: "MOTION_WEST" },
+};
+
+router.post("/mount/jog", async (req, res): Promise<void> => {
+  const { direction, rate } = req.body as { direction: string; rate?: number };
+
+  if (direction === "stop") {
+    if (indiClient.connected) {
+      const device = getMountDevice();
+      if (device) {
+        indiClient.setProperty(device.name, "TELESCOPE_ABORT_MOTION", [{ name: "ABORT_MOTION", value: "On" }]);
+      }
+    }
+    res.json({ success: true, message: "Jog stopped" });
+    return;
+  }
+
+  const motion = JOG_MOTION_MAP[direction];
+  if (!motion) {
+    res.status(400).json({ error: "bad_request", message: `Unknown direction ${direction}` });
+    return;
+  }
+
+  if (!indiClient.connected) {
+    // Allow dry-run (simulated) when not connected
+    res.json({ success: true, message: `Jog ${direction} (simulated)` });
+    return;
+  }
+
+  const device = getMountDevice();
+  if (!device) {
+    res.status(400).json({ error: "no_mount", message: "No mount found" });
+    return;
+  }
+
+  try {
+    indiClient.setProperty(device.name, motion.prop, [{ name: motion.name, value: "On" }]);
+    res.json({ success: true, message: `Jogging ${direction}` });
+  } catch (err) {
+    res.status(400).json({ error: "jog_failed", message: err instanceof Error ? err.message : "Jog failed" });
+  }
+});
+
+// Simulated meridian flip state
+let meridianFlipEnabled = true;
+let isFlipping = false;
+
+router.get("/mount/meridianflip/status", async (req, res): Promise<void> => {
+  const status = getMountStatus();
+  const minutesToFlip = status.ra != null
+    ? Math.max(0, 120 - ((status.ra * 60) % 240))
+    : 45;
+  res.json({
+    enabled: meridianFlipEnabled,
+    isPastMeridian: minutesToFlip < 5,
+    minutesToFlip: +minutesToFlip.toFixed(1),
+    isFlipping,
+    flipOffset: 5,
+  });
+});
+
+router.post("/mount/meridianflip/trigger", async (req, res): Promise<void> => {
+  isFlipping = true;
+  setTimeout(() => { isFlipping = false; }, 15000);
+  res.json({ success: true, message: "Meridian flip initiated" });
+});
+
 export default router;

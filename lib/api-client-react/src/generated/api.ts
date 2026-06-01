@@ -23,15 +23,18 @@ import type {
   ActionResult,
   ApiError,
   AppSettings,
+  AutoFocusRequest,
   CameraStatus,
   CaptureRequest,
   CaptureResult,
   ConnectionResult,
   ConnectionStatus,
+  DewHeaterRequest,
   DitherRequest,
   EkosConnectRequest,
   FilterPositionRequest,
   FilterWheelStatus,
+  FocusStatus,
   FocuserMoveRequest,
   FocuserStatus,
   GetGuidingGraphParams,
@@ -44,8 +47,17 @@ import type {
   IndiConnectRequest,
   IndiDevice,
   IndiProperty,
+  LiveStackRequest,
+  LiveStackStatus,
+  MeridianFlipStatus,
+  MountJogRequest,
   MountStatus,
   Phd2ConnectRequest,
+  PlateSolveRequest,
+  PlateSolveStatus,
+  PolarAlignStatus,
+  PowerBoxStatus,
+  PowerPortToggleRequest,
   SearchTargetsParams,
   Sequence,
   SequenceRequest,
@@ -53,7 +65,8 @@ import type {
   SetPropertyRequest,
   SkyOverview,
   SkyTarget,
-  TrackingRequest
+  TrackingRequest,
+  VCurveData
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -101,7 +114,7 @@ export const getHealthCheckQueryKey = () => {
     }
 
 
-export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -128,7 +141,7 @@ export type HealthCheckQueryError = ErrorType<unknown>
  */
 
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -178,7 +191,7 @@ export const getGetConnectionStatusQueryKey = () => {
     }
 
 
-export const getGetConnectionStatusQueryOptions = <TData = Awaited<ReturnType<typeof getConnectionStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getConnectionStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetConnectionStatusQueryOptions = <TData = Awaited<ReturnType<typeof getConnectionStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnectionStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -205,7 +218,7 @@ export type GetConnectionStatusQueryError = ErrorType<unknown>
  */
 
 export function useGetConnectionStatus<TData = Awaited<ReturnType<typeof getConnectionStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getConnectionStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnectionStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -678,7 +691,7 @@ export const getListDevicesQueryKey = () => {
     }
 
 
-export const getListDevicesQueryOptions = <TData = Awaited<ReturnType<typeof listDevices>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDevices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListDevicesQueryOptions = <TData = Awaited<ReturnType<typeof listDevices>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDevices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -705,7 +718,7 @@ export type ListDevicesQueryError = ErrorType<unknown>
  */
 
 export function useListDevices<TData = Awaited<ReturnType<typeof listDevices>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDevices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDevices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -755,7 +768,7 @@ export const getGetDevicePropertiesQueryKey = (deviceName: string,) => {
     }
 
 
-export const getGetDevicePropertiesQueryOptions = <TData = Awaited<ReturnType<typeof getDeviceProperties>>, TError = ErrorType<unknown>>(deviceName: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeviceProperties>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetDevicePropertiesQueryOptions = <TData = Awaited<ReturnType<typeof getDeviceProperties>>, TError = ErrorType<unknown>>(deviceName: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDeviceProperties>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -782,7 +795,7 @@ export type GetDevicePropertiesQueryError = ErrorType<unknown>
  */
 
 export function useGetDeviceProperties<TData = Awaited<ReturnType<typeof getDeviceProperties>>, TError = ErrorType<unknown>>(
- deviceName: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeviceProperties>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ deviceName: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDeviceProperties>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -904,7 +917,7 @@ export const getGetCameraStatusQueryKey = () => {
     }
 
 
-export const getGetCameraStatusQueryOptions = <TData = Awaited<ReturnType<typeof getCameraStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetCameraStatusQueryOptions = <TData = Awaited<ReturnType<typeof getCameraStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCameraStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -931,7 +944,7 @@ export type GetCameraStatusQueryError = ErrorType<unknown>
  */
 
 export function useGetCameraStatus<TData = Awaited<ReturnType<typeof getCameraStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCameraStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -1122,7 +1135,7 @@ export const getGetCameraLatestImageQueryKey = () => {
     }
 
 
-export const getGetCameraLatestImageQueryOptions = <TData = Awaited<ReturnType<typeof getCameraLatestImage>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraLatestImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetCameraLatestImageQueryOptions = <TData = Awaited<ReturnType<typeof getCameraLatestImage>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCameraLatestImage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1149,7 +1162,7 @@ export type GetCameraLatestImageQueryError = ErrorType<unknown>
  */
 
 export function useGetCameraLatestImage<TData = Awaited<ReturnType<typeof getCameraLatestImage>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraLatestImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCameraLatestImage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -1199,7 +1212,7 @@ export const getGetCameraImageStatsQueryKey = () => {
     }
 
 
-export const getGetCameraImageStatsQueryOptions = <TData = Awaited<ReturnType<typeof getCameraImageStats>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraImageStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetCameraImageStatsQueryOptions = <TData = Awaited<ReturnType<typeof getCameraImageStats>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCameraImageStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1226,7 +1239,7 @@ export type GetCameraImageStatsQueryError = ErrorType<unknown>
  */
 
 export function useGetCameraImageStats<TData = Awaited<ReturnType<typeof getCameraImageStats>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCameraImageStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCameraImageStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -1416,7 +1429,7 @@ export const getGetMountStatusQueryKey = () => {
     }
 
 
-export const getGetMountStatusQueryOptions = <TData = Awaited<ReturnType<typeof getMountStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMountStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMountStatusQueryOptions = <TData = Awaited<ReturnType<typeof getMountStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMountStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1443,7 +1456,7 @@ export type GetMountStatusQueryError = ErrorType<unknown>
  */
 
 export function useGetMountStatus<TData = Awaited<ReturnType<typeof getMountStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMountStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMountStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -1845,7 +1858,7 @@ export const getGetFocuserStatusQueryKey = () => {
     }
 
 
-export const getGetFocuserStatusQueryOptions = <TData = Awaited<ReturnType<typeof getFocuserStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFocuserStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetFocuserStatusQueryOptions = <TData = Awaited<ReturnType<typeof getFocuserStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFocuserStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1872,7 +1885,7 @@ export type GetFocuserStatusQueryError = ErrorType<unknown>
  */
 
 export function useGetFocuserStatus<TData = Awaited<ReturnType<typeof getFocuserStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFocuserStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFocuserStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -2063,7 +2076,7 @@ export const getGetFilterWheelStatusQueryKey = () => {
     }
 
 
-export const getGetFilterWheelStatusQueryOptions = <TData = Awaited<ReturnType<typeof getFilterWheelStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFilterWheelStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetFilterWheelStatusQueryOptions = <TData = Awaited<ReturnType<typeof getFilterWheelStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFilterWheelStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2090,7 +2103,7 @@ export type GetFilterWheelStatusQueryError = ErrorType<unknown>
  */
 
 export function useGetFilterWheelStatus<TData = Awaited<ReturnType<typeof getFilterWheelStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFilterWheelStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFilterWheelStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -2211,7 +2224,7 @@ export const getGetGuidingStatusQueryKey = () => {
     }
 
 
-export const getGetGuidingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getGuidingStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuidingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetGuidingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getGuidingStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuidingStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2238,7 +2251,7 @@ export type GetGuidingStatusQueryError = ErrorType<unknown>
  */
 
 export function useGetGuidingStatus<TData = Awaited<ReturnType<typeof getGuidingStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuidingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuidingStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -2576,7 +2589,7 @@ export const getGetGuidingGraphQueryKey = (params?: GetGuidingGraphParams,) => {
     }
 
 
-export const getGetGuidingGraphQueryOptions = <TData = Awaited<ReturnType<typeof getGuidingGraph>>, TError = ErrorType<unknown>>(params?: GetGuidingGraphParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuidingGraph>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetGuidingGraphQueryOptions = <TData = Awaited<ReturnType<typeof getGuidingGraph>>, TError = ErrorType<unknown>>(params?: GetGuidingGraphParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuidingGraph>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2603,7 +2616,7 @@ export type GetGuidingGraphQueryError = ErrorType<unknown>
  */
 
 export function useGetGuidingGraph<TData = Awaited<ReturnType<typeof getGuidingGraph>>, TError = ErrorType<unknown>>(
- params?: GetGuidingGraphParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuidingGraph>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: GetGuidingGraphParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuidingGraph>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -2653,7 +2666,7 @@ export const getGetSequenceQueryKey = () => {
     }
 
 
-export const getGetSequenceQueryOptions = <TData = Awaited<ReturnType<typeof getSequence>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSequence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetSequenceQueryOptions = <TData = Awaited<ReturnType<typeof getSequence>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSequence>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2680,7 +2693,7 @@ export type GetSequenceQueryError = ErrorType<unknown>
  */
 
 export function useGetSequence<TData = Awaited<ReturnType<typeof getSequence>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSequence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSequence>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -2871,7 +2884,7 @@ export const getGetSequenceHistoryQueryKey = () => {
     }
 
 
-export const getGetSequenceHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getSequenceHistory>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSequenceHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetSequenceHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getSequenceHistory>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSequenceHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2898,7 +2911,7 @@ export type GetSequenceHistoryQueryError = ErrorType<unknown>
  */
 
 export function useGetSequenceHistory<TData = Awaited<ReturnType<typeof getSequenceHistory>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSequenceHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSequenceHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -2955,7 +2968,7 @@ export const getSearchTargetsQueryKey = (params?: SearchTargetsParams,) => {
     }
 
 
-export const getSearchTargetsQueryOptions = <TData = Awaited<ReturnType<typeof searchTargets>>, TError = ErrorType<unknown>>(params: SearchTargetsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getSearchTargetsQueryOptions = <TData = Awaited<ReturnType<typeof searchTargets>>, TError = ErrorType<unknown>>(params: SearchTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchTargets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2982,7 +2995,7 @@ export type SearchTargetsQueryError = ErrorType<unknown>
  */
 
 export function useSearchTargets<TData = Awaited<ReturnType<typeof searchTargets>>, TError = ErrorType<unknown>>(
- params: SearchTargetsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params: SearchTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchTargets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -3032,7 +3045,7 @@ export const getGetVisibleTargetsQueryKey = () => {
     }
 
 
-export const getGetVisibleTargetsQueryOptions = <TData = Awaited<ReturnType<typeof getVisibleTargets>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVisibleTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetVisibleTargetsQueryOptions = <TData = Awaited<ReturnType<typeof getVisibleTargets>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisibleTargets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3059,7 +3072,7 @@ export type GetVisibleTargetsQueryError = ErrorType<unknown>
  */
 
 export function useGetVisibleTargets<TData = Awaited<ReturnType<typeof getVisibleTargets>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVisibleTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisibleTargets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -3109,7 +3122,7 @@ export const getGetSettingsQueryKey = () => {
     }
 
 
-export const getGetSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getSettings>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3136,7 +3149,7 @@ export type GetSettingsQueryError = ErrorType<unknown>
  */
 
 export function useGetSettings<TData = Awaited<ReturnType<typeof getSettings>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
@@ -3224,6 +3237,1462 @@ export const useSaveSettings = <TError = ErrorType<unknown>,
       return useMutation(getSaveSettingsMutationOptions(options));
     }
 
+export const getGetFocusStatusUrl = () => {
+
+
+
+
+  return `/api/focus/status`
+}
+
+/**
+ * @summary Get auto-focus engine status
+ */
+export const getFocusStatus = async ( options?: RequestInit): Promise<FocusStatus> => {
+
+  return customFetch<FocusStatus>(getGetFocusStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFocusStatusQueryKey = () => {
+    return [
+    `/api/focus/status`
+    ] as const;
+    }
+
+
+export const getGetFocusStatusQueryOptions = <TData = Awaited<ReturnType<typeof getFocusStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFocusStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFocusStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFocusStatus>>> = ({ signal }) => getFocusStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFocusStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFocusStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getFocusStatus>>>
+export type GetFocusStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get auto-focus engine status
+ */
+
+export function useGetFocusStatus<TData = Awaited<ReturnType<typeof getFocusStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFocusStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFocusStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetFocusVCurveUrl = () => {
+
+
+
+
+  return `/api/focus/vcurve`
+}
+
+/**
+ * @summary Get V-curve data from last auto-focus run
+ */
+export const getFocusVCurve = async ( options?: RequestInit): Promise<VCurveData> => {
+
+  return customFetch<VCurveData>(getGetFocusVCurveUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFocusVCurveQueryKey = () => {
+    return [
+    `/api/focus/vcurve`
+    ] as const;
+    }
+
+
+export const getGetFocusVCurveQueryOptions = <TData = Awaited<ReturnType<typeof getFocusVCurve>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFocusVCurve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFocusVCurveQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFocusVCurve>>> = ({ signal }) => getFocusVCurve({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFocusVCurve>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFocusVCurveQueryResult = NonNullable<Awaited<ReturnType<typeof getFocusVCurve>>>
+export type GetFocusVCurveQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get V-curve data from last auto-focus run
+ */
+
+export function useGetFocusVCurve<TData = Awaited<ReturnType<typeof getFocusVCurve>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFocusVCurve>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFocusVCurveQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getStartAutoFocusUrl = () => {
+
+
+
+
+  return `/api/focus/start`
+}
+
+/**
+ * @summary Start auto-focus routine
+ */
+export const startAutoFocus = async (autoFocusRequest: AutoFocusRequest, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getStartAutoFocusUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      autoFocusRequest,)
+  }
+);}
+
+
+
+
+export const getStartAutoFocusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startAutoFocus>>, TError,{data: BodyType<AutoFocusRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startAutoFocus>>, TError,{data: BodyType<AutoFocusRequest>}, TContext> => {
+
+const mutationKey = ['startAutoFocus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startAutoFocus>>, {data: BodyType<AutoFocusRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  startAutoFocus(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartAutoFocusMutationResult = NonNullable<Awaited<ReturnType<typeof startAutoFocus>>>
+    export type StartAutoFocusMutationBody = BodyType<AutoFocusRequest>
+    export type StartAutoFocusMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Start auto-focus routine
+ */
+export const useStartAutoFocus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startAutoFocus>>, TError,{data: BodyType<AutoFocusRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startAutoFocus>>,
+        TError,
+        {data: BodyType<AutoFocusRequest>},
+        TContext
+      > => {
+      return useMutation(getStartAutoFocusMutationOptions(options));
+    }
+
+export const getStopAutoFocusUrl = () => {
+
+
+
+
+  return `/api/focus/stop`
+}
+
+/**
+ * @summary Stop auto-focus routine
+ */
+export const stopAutoFocus = async ( options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getStopAutoFocusUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getStopAutoFocusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopAutoFocus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof stopAutoFocus>>, TError,void, TContext> => {
+
+const mutationKey = ['stopAutoFocus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof stopAutoFocus>>, void> = () => {
+
+
+          return  stopAutoFocus(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StopAutoFocusMutationResult = NonNullable<Awaited<ReturnType<typeof stopAutoFocus>>>
+
+    export type StopAutoFocusMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Stop auto-focus routine
+ */
+export const useStopAutoFocus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopAutoFocus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof stopAutoFocus>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStopAutoFocusMutationOptions(options));
+    }
+
+export const getGetPolarAlignStatusUrl = () => {
+
+
+
+
+  return `/api/polaralign/status`
+}
+
+/**
+ * @summary Get polar alignment routine status
+ */
+export const getPolarAlignStatus = async ( options?: RequestInit): Promise<PolarAlignStatus> => {
+
+  return customFetch<PolarAlignStatus>(getGetPolarAlignStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPolarAlignStatusQueryKey = () => {
+    return [
+    `/api/polaralign/status`
+    ] as const;
+    }
+
+
+export const getGetPolarAlignStatusQueryOptions = <TData = Awaited<ReturnType<typeof getPolarAlignStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPolarAlignStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPolarAlignStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPolarAlignStatus>>> = ({ signal }) => getPolarAlignStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPolarAlignStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPolarAlignStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getPolarAlignStatus>>>
+export type GetPolarAlignStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get polar alignment routine status
+ */
+
+export function useGetPolarAlignStatus<TData = Awaited<ReturnType<typeof getPolarAlignStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPolarAlignStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPolarAlignStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getStartPolarAlignUrl = () => {
+
+
+
+
+  return `/api/polaralign/start`
+}
+
+/**
+ * @summary Begin polar alignment routine
+ */
+export const startPolarAlign = async ( options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getStartPolarAlignUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getStartPolarAlignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startPolarAlign>>, TError,void, TContext> => {
+
+const mutationKey = ['startPolarAlign'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startPolarAlign>>, void> = () => {
+
+
+          return  startPolarAlign(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartPolarAlignMutationResult = NonNullable<Awaited<ReturnType<typeof startPolarAlign>>>
+
+    export type StartPolarAlignMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Begin polar alignment routine
+ */
+export const useStartPolarAlign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startPolarAlign>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartPolarAlignMutationOptions(options));
+    }
+
+export const getAdvancePolarAlignUrl = () => {
+
+
+
+
+  return `/api/polaralign/advance`
+}
+
+/**
+ * @summary Advance to next step of polar alignment
+ */
+export const advancePolarAlign = async ( options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getAdvancePolarAlignUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getAdvancePolarAlignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof advancePolarAlign>>, TError,void, TContext> => {
+
+const mutationKey = ['advancePolarAlign'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof advancePolarAlign>>, void> = () => {
+
+
+          return  advancePolarAlign(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdvancePolarAlignMutationResult = NonNullable<Awaited<ReturnType<typeof advancePolarAlign>>>
+
+    export type AdvancePolarAlignMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Advance to next step of polar alignment
+ */
+export const useAdvancePolarAlign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof advancePolarAlign>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAdvancePolarAlignMutationOptions(options));
+    }
+
+export const getCompletePolarAlignUrl = () => {
+
+
+
+
+  return `/api/polaralign/complete`
+}
+
+/**
+ * @summary Mark alignment as complete
+ */
+export const completePolarAlign = async ( options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getCompletePolarAlignUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getCompletePolarAlignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completePolarAlign>>, TError,void, TContext> => {
+
+const mutationKey = ['completePolarAlign'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completePolarAlign>>, void> = () => {
+
+
+          return  completePolarAlign(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompletePolarAlignMutationResult = NonNullable<Awaited<ReturnType<typeof completePolarAlign>>>
+
+    export type CompletePolarAlignMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Mark alignment as complete
+ */
+export const useCompletePolarAlign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completePolarAlign>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCompletePolarAlignMutationOptions(options));
+    }
+
+export const getStopPolarAlignUrl = () => {
+
+
+
+
+  return `/api/polaralign/stop`
+}
+
+/**
+ * @summary Cancel polar alignment
+ */
+export const stopPolarAlign = async ( options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getStopPolarAlignUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getStopPolarAlignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopPolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof stopPolarAlign>>, TError,void, TContext> => {
+
+const mutationKey = ['stopPolarAlign'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof stopPolarAlign>>, void> = () => {
+
+
+          return  stopPolarAlign(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StopPolarAlignMutationResult = NonNullable<Awaited<ReturnType<typeof stopPolarAlign>>>
+
+    export type StopPolarAlignMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Cancel polar alignment
+ */
+export const useStopPolarAlign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopPolarAlign>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof stopPolarAlign>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStopPolarAlignMutationOptions(options));
+    }
+
+export const getStartPlateSolveUrl = () => {
+
+
+
+
+  return `/api/platesolve/solve`
+}
+
+/**
+ * @summary Trigger a plate solve on the latest image
+ */
+export const startPlateSolve = async (plateSolveRequest?: PlateSolveRequest, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getStartPlateSolveUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      plateSolveRequest,)
+  }
+);}
+
+
+
+
+export const getStartPlateSolveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPlateSolve>>, TError,{data?: BodyType<PlateSolveRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startPlateSolve>>, TError,{data?: BodyType<PlateSolveRequest>}, TContext> => {
+
+const mutationKey = ['startPlateSolve'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startPlateSolve>>, {data?: BodyType<PlateSolveRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  startPlateSolve(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartPlateSolveMutationResult = NonNullable<Awaited<ReturnType<typeof startPlateSolve>>>
+    export type StartPlateSolveMutationBody = BodyType<PlateSolveRequest> | undefined
+    export type StartPlateSolveMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Trigger a plate solve on the latest image
+ */
+export const useStartPlateSolve = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPlateSolve>>, TError,{data?: BodyType<PlateSolveRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startPlateSolve>>,
+        TError,
+        {data?: BodyType<PlateSolveRequest>},
+        TContext
+      > => {
+      return useMutation(getStartPlateSolveMutationOptions(options));
+    }
+
+export const getGetPlateSolveStatusUrl = () => {
+
+
+
+
+  return `/api/platesolve/status`
+}
+
+/**
+ * @summary Get current plate solve status and result
+ */
+export const getPlateSolveStatus = async ( options?: RequestInit): Promise<PlateSolveStatus> => {
+
+  return customFetch<PlateSolveStatus>(getGetPlateSolveStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlateSolveStatusQueryKey = () => {
+    return [
+    `/api/platesolve/status`
+    ] as const;
+    }
+
+
+export const getGetPlateSolveStatusQueryOptions = <TData = Awaited<ReturnType<typeof getPlateSolveStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlateSolveStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlateSolveStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlateSolveStatus>>> = ({ signal }) => getPlateSolveStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlateSolveStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlateSolveStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getPlateSolveStatus>>>
+export type GetPlateSolveStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get current plate solve status and result
+ */
+
+export function useGetPlateSolveStatus<TData = Awaited<ReturnType<typeof getPlateSolveStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlateSolveStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlateSolveStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetPowerStatusUrl = () => {
+
+
+
+
+  return `/api/power/status`
+}
+
+/**
+ * @summary Get smart power box status and port states
+ */
+export const getPowerStatus = async ( options?: RequestInit): Promise<PowerBoxStatus> => {
+
+  return customFetch<PowerBoxStatus>(getGetPowerStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPowerStatusQueryKey = () => {
+    return [
+    `/api/power/status`
+    ] as const;
+    }
+
+
+export const getGetPowerStatusQueryOptions = <TData = Awaited<ReturnType<typeof getPowerStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPowerStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPowerStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPowerStatus>>> = ({ signal }) => getPowerStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPowerStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPowerStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getPowerStatus>>>
+export type GetPowerStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get smart power box status and port states
+ */
+
+export function useGetPowerStatus<TData = Awaited<ReturnType<typeof getPowerStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPowerStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPowerStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getTogglePowerPortUrl = (portId: string,) => {
+
+
+
+
+  return `/api/power/ports/${portId}`
+}
+
+/**
+ * @summary Toggle a power port on or off
+ */
+export const togglePowerPort = async (portId: string,
+    powerPortToggleRequest: PowerPortToggleRequest, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getTogglePowerPortUrl(portId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      powerPortToggleRequest,)
+  }
+);}
+
+
+
+
+export const getTogglePowerPortMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof togglePowerPort>>, TError,{portId: string;data: BodyType<PowerPortToggleRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof togglePowerPort>>, TError,{portId: string;data: BodyType<PowerPortToggleRequest>}, TContext> => {
+
+const mutationKey = ['togglePowerPort'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof togglePowerPort>>, {portId: string;data: BodyType<PowerPortToggleRequest>}> = (props) => {
+          const {portId,data} = props ?? {};
+
+          return  togglePowerPort(portId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TogglePowerPortMutationResult = NonNullable<Awaited<ReturnType<typeof togglePowerPort>>>
+    export type TogglePowerPortMutationBody = BodyType<PowerPortToggleRequest>
+    export type TogglePowerPortMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Toggle a power port on or off
+ */
+export const useTogglePowerPort = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof togglePowerPort>>, TError,{portId: string;data: BodyType<PowerPortToggleRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof togglePowerPort>>,
+        TError,
+        {portId: string;data: BodyType<PowerPortToggleRequest>},
+        TContext
+      > => {
+      return useMutation(getTogglePowerPortMutationOptions(options));
+    }
+
+export const getSetDewHeaterUrl = () => {
+
+
+
+
+  return `/api/power/dew`
+}
+
+/**
+ * @summary Set dew heater duty cycle
+ */
+export const setDewHeater = async (dewHeaterRequest: DewHeaterRequest, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getSetDewHeaterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      dewHeaterRequest,)
+  }
+);}
+
+
+
+
+export const getSetDewHeaterMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setDewHeater>>, TError,{data: BodyType<DewHeaterRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setDewHeater>>, TError,{data: BodyType<DewHeaterRequest>}, TContext> => {
+
+const mutationKey = ['setDewHeater'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setDewHeater>>, {data: BodyType<DewHeaterRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  setDewHeater(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetDewHeaterMutationResult = NonNullable<Awaited<ReturnType<typeof setDewHeater>>>
+    export type SetDewHeaterMutationBody = BodyType<DewHeaterRequest>
+    export type SetDewHeaterMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Set dew heater duty cycle
+ */
+export const useSetDewHeater = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setDewHeater>>, TError,{data: BodyType<DewHeaterRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setDewHeater>>,
+        TError,
+        {data: BodyType<DewHeaterRequest>},
+        TContext
+      > => {
+      return useMutation(getSetDewHeaterMutationOptions(options));
+    }
+
+export const getJogMountUrl = () => {
+
+
+
+
+  return `/api/mount/jog`
+}
+
+/**
+ * @summary Jog mount in a direction (virtual hand controller)
+ */
+export const jogMount = async (mountJogRequest: MountJogRequest, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getJogMountUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mountJogRequest,)
+  }
+);}
+
+
+
+
+export const getJogMountMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof jogMount>>, TError,{data: BodyType<MountJogRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof jogMount>>, TError,{data: BodyType<MountJogRequest>}, TContext> => {
+
+const mutationKey = ['jogMount'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof jogMount>>, {data: BodyType<MountJogRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  jogMount(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type JogMountMutationResult = NonNullable<Awaited<ReturnType<typeof jogMount>>>
+    export type JogMountMutationBody = BodyType<MountJogRequest>
+    export type JogMountMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Jog mount in a direction (virtual hand controller)
+ */
+export const useJogMount = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof jogMount>>, TError,{data: BodyType<MountJogRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof jogMount>>,
+        TError,
+        {data: BodyType<MountJogRequest>},
+        TContext
+      > => {
+      return useMutation(getJogMountMutationOptions(options));
+    }
+
+export const getGetMeridianFlipStatusUrl = () => {
+
+
+
+
+  return `/api/mount/meridianflip/status`
+}
+
+/**
+ * @summary Get meridian flip state and timing
+ */
+export const getMeridianFlipStatus = async ( options?: RequestInit): Promise<MeridianFlipStatus> => {
+
+  return customFetch<MeridianFlipStatus>(getGetMeridianFlipStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMeridianFlipStatusQueryKey = () => {
+    return [
+    `/api/mount/meridianflip/status`
+    ] as const;
+    }
+
+
+export const getGetMeridianFlipStatusQueryOptions = <TData = Awaited<ReturnType<typeof getMeridianFlipStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeridianFlipStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMeridianFlipStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMeridianFlipStatus>>> = ({ signal }) => getMeridianFlipStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMeridianFlipStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMeridianFlipStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getMeridianFlipStatus>>>
+export type GetMeridianFlipStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get meridian flip state and timing
+ */
+
+export function useGetMeridianFlipStatus<TData = Awaited<ReturnType<typeof getMeridianFlipStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeridianFlipStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMeridianFlipStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getTriggerMeridianFlipUrl = () => {
+
+
+
+
+  return `/api/mount/meridianflip/trigger`
+}
+
+/**
+ * @summary Manually trigger meridian flip
+ */
+export const triggerMeridianFlip = async ( options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getTriggerMeridianFlipUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getTriggerMeridianFlipMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerMeridianFlip>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof triggerMeridianFlip>>, TError,void, TContext> => {
+
+const mutationKey = ['triggerMeridianFlip'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof triggerMeridianFlip>>, void> = () => {
+
+
+          return  triggerMeridianFlip(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TriggerMeridianFlipMutationResult = NonNullable<Awaited<ReturnType<typeof triggerMeridianFlip>>>
+
+    export type TriggerMeridianFlipMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Manually trigger meridian flip
+ */
+export const useTriggerMeridianFlip = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerMeridianFlip>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof triggerMeridianFlip>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getTriggerMeridianFlipMutationOptions(options));
+    }
+
+export const getGetLiveStackStatusUrl = () => {
+
+
+
+
+  return `/api/livestack/status`
+}
+
+/**
+ * @summary Get live stacking pipeline status
+ */
+export const getLiveStackStatus = async ( options?: RequestInit): Promise<LiveStackStatus> => {
+
+  return customFetch<LiveStackStatus>(getGetLiveStackStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLiveStackStatusQueryKey = () => {
+    return [
+    `/api/livestack/status`
+    ] as const;
+    }
+
+
+export const getGetLiveStackStatusQueryOptions = <TData = Awaited<ReturnType<typeof getLiveStackStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLiveStackStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLiveStackStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLiveStackStatus>>> = ({ signal }) => getLiveStackStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLiveStackStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLiveStackStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getLiveStackStatus>>>
+export type GetLiveStackStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get live stacking pipeline status
+ */
+
+export function useGetLiveStackStatus<TData = Awaited<ReturnType<typeof getLiveStackStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLiveStackStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLiveStackStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getStartLiveStackUrl = () => {
+
+
+
+
+  return `/api/livestack/start`
+}
+
+/**
+ * @summary Start live stacking session
+ */
+export const startLiveStack = async (liveStackRequest: LiveStackRequest, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getStartLiveStackUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      liveStackRequest,)
+  }
+);}
+
+
+
+
+export const getStartLiveStackMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startLiveStack>>, TError,{data: BodyType<LiveStackRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startLiveStack>>, TError,{data: BodyType<LiveStackRequest>}, TContext> => {
+
+const mutationKey = ['startLiveStack'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startLiveStack>>, {data: BodyType<LiveStackRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  startLiveStack(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartLiveStackMutationResult = NonNullable<Awaited<ReturnType<typeof startLiveStack>>>
+    export type StartLiveStackMutationBody = BodyType<LiveStackRequest>
+    export type StartLiveStackMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Start live stacking session
+ */
+export const useStartLiveStack = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startLiveStack>>, TError,{data: BodyType<LiveStackRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startLiveStack>>,
+        TError,
+        {data: BodyType<LiveStackRequest>},
+        TContext
+      > => {
+      return useMutation(getStartLiveStackMutationOptions(options));
+    }
+
+export const getStopLiveStackUrl = () => {
+
+
+
+
+  return `/api/livestack/stop`
+}
+
+/**
+ * @summary Stop live stacking
+ */
+export const stopLiveStack = async ( options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getStopLiveStackUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getStopLiveStackMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopLiveStack>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof stopLiveStack>>, TError,void, TContext> => {
+
+const mutationKey = ['stopLiveStack'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof stopLiveStack>>, void> = () => {
+
+
+          return  stopLiveStack(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StopLiveStackMutationResult = NonNullable<Awaited<ReturnType<typeof stopLiveStack>>>
+
+    export type StopLiveStackMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Stop live stacking
+ */
+export const useStopLiveStack = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopLiveStack>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof stopLiveStack>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStopLiveStackMutationOptions(options));
+    }
+
 export const getGetSkyOverviewUrl = () => {
 
 
@@ -3257,7 +4726,7 @@ export const getGetSkyOverviewQueryKey = () => {
     }
 
 
-export const getGetSkyOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getSkyOverview>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSkyOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetSkyOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getSkyOverview>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSkyOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3284,7 +4753,7 @@ export type GetSkyOverviewQueryError = ErrorType<unknown>
  */
 
 export function useGetSkyOverview<TData = Awaited<ReturnType<typeof getSkyOverview>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSkyOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSkyOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 

@@ -1,0 +1,56 @@
+## 1. Core Hardware & Device Connection Architecture
+
+* INDI Server Host Communication: Establish TCP network connection to remote/local indiserver instances to monitor driver initialization.
+* Driver Switch Mapping: Toggle device connections via INDI properties (e.g., setting CONNECTION to CONNECT for Main Camera, Mount, EFW, EAF, and Guide Camera).
+* Power & Environment Controls: Map 12V DC PWM duty cycles and power toggles to specific INDI properties exposed by smart box/power distribution drivers.
+* Storage & File Synchronization: Interface with the host filesystem to fetch, stream, or delete .fits images captured by INDI drivers.
+* Firmware & Daemon Update Utility: Manage Linux system calls on the host box to upgrade system daemons and coordinate remote OTA updates.
+
+## 2. KStars SkyAtlas & GoTo Navigation
+
+* DBus Planetarium Integration: Interface with the KStars headless daemon or DBus API to query celestial coordinate databases (DSOs, planets, stars).
+* "Best Tonight" Engine Integration: Fetch KStars altitude curve algorithms to generate localized, time-aware target visibility lists.
+* FOVI (Field of View Indicator) Map Overlay: Pull active sensor dimensions and telescope focal length from KStars configuration to render a vector bounding box on the map.
+* Virtual Joystick Slewing: Send raw TRACK_RATE and AXIS_MOTION commands directly through the INDI mount driver interface.
+
+## 3. Ekos Plate Solving & Target Centering
+
+* StellarSolver API Wrapper: Call Ekos' built-in StellarSolver engine (or an underlying astrometry.net local solver) to process captured preview frames.
+* Sync & Slew Feedback Loops: Parse coordinate results (RA/Dec) from the solver, calculate pixel offsets, issue an INDI SYNC command to the mount, and execute a corrective GoTo command.
+
+## 4. Ekos Capture, Autorun, & Plan Sequencing
+
+* Ekos Scheduler Wrapper: Expose the complex XML-based Ekos Scheduler architecture through a streamlined, mobile-friendly sequence UI.
+* Multi-Exposure Sequence Builder: Construct capture tables that modify INDI camera properties (EXPOSURE, GAIN, OFFSET, BINNING) per frame slot.
+* Calibration Frame Classification: Map Frame Types (Light, Dark, Flat, Bias) to corresponding FITS header keywords via INDI.
+* Mosaic and Plan Automation: Translate multi-target coordinate lists and custom start/stop times directly into the Ekos Scheduler queue.
+
+## 5. Ekos Live Stacking & Planetary Video
+
+* Live Stacking Pipeline: Replicate Ekos' live stacking module by dynamically fetching incoming FITS files, running internal alignment (via StellarSolver), and flat/dark calibration.
+* Mobile-Side Histogram Engine: Perform fast logarithmic 16-bit to 8-bit dynamic stretching on the Android device for visualization without modifying the raw FITS data.
+* High-Speed Video Capture Control: Trigger ROI (Region of Interest) sub-framing on the INDI camera driver and stream/record high-speed .SER or .AVI files.
+
+## 6. Ekos Polar Alignment Routines
+
+* Classic Three-Point PA Routine: Replicate the Ekos Polar Alignment wizard by programmatically slewing the mount's RA axis, triggering plate solves, and calculating alignment error.
+* Real-time Error Vector Rendering: Translate the calculated altitude/azimuth errors into dynamic on-screen directional arrows for the user.
+* All-Sky Polar Alignment: Utilize Ekos' alternative blind polar alignment routine for views blocked by physical obstructions.
+
+## 7. PHD2 / Ekos Guide Engine
+
+* PHD2 Network Server Protocol: Connect to the remote PHD2 instance over its JSON-RPC network interface (or the integrated Ekos Guide module).
+* Guide Calibration Trigger: Issue remote commands to clear existing calibration and initiate the multi-directional pulse calibration routine.
+* Multi-Star Selection Loop: Command PHD2 to auto-select the best multi-star profiling based on real-time SNR values.
+* Scrolling RMS Graph Overlay: Parse streaming JSON-RPC telemetry packets from PHD2 to plot real-time RA/Dec corrections and total RMS error in arcseconds.
+* Dither Command Dispatcher: Send programmatic dither commands through the PHD2 API between sequence exposures.
+
+## 8. Ekos Focus Automation (EAF Controls)
+
+* Auto-Focus V-Curve Suite: Drive the Ekos Focus module to mathematically cycle an electronic focuser (EAF) through linear steps while sampling star HFD/FWHM calculations.
+* Conditional Auto-Focus Triggers: Monitor system sensors and trigger focus routines based on temperature thresholds ($\Delta T$), filter switches, or elapsed sequence time.
+
+## 9. System Automation & Safety Triggers
+
+* Meridian Flip State Machine: Coordinate the Ekos meridian flip lifecycle: pause exposures/guiding, track cross-meridian, flip mount 180°, plate-solve to re-acquire, re-lock guide stars, and resume sequence.
+* End-of-Sequence Automation: Script safety states to execute upon plan completion (warm up camera cooling, park mount to home position, cut 12V outputs).

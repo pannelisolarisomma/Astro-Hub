@@ -1,0 +1,46 @@
+
+
+## 2. Core Imaging Modes
+The app is built around a primary sidebar mode switcher that changes the capturing and processing pipelines: [5, 14] 
+
+* Preview Mode: Quick, single-frame exposures to check framing, focus, or field stars. [3, 14] 
+* Focus Mode: Selects a small bounding box on a star, zooms in, and gives real-time Star Size (FWHM/HFD) calculations for manual focusing. [8, 15] 
+* Polar Align (PA) Mode: Step-by-step assistant that plate-solves the polar region, rotates the mount’s RA axis 60 degrees, solves again, and provides real-time directional error arrows (Altitude/Azimuth) to manually dial in perfect alignment.
+* All-Sky Polar Align: An alternative routine for setups blocked by trees or walls, utilizing plate solving on arbitrary patches of the sky. [3, 5, 8, 14, 16] 
+* Autorun Mode: A comprehensive multi-exposure sequencer. Users build tables of exposures specifying:
+* Frame Types: Light, Dark, Flat, Bias.
+   * Settings: Target Exposure Time, Gain, Binning, Count, and Filter Wheel positions. [8, 14, 17, 18] 
+* Plan Mode (Advanced Sequencer): Allows users to stitch together multiple "Autorun" sequences target-by-target across an entire night. Features mosaic planning tools and custom start/stop times synced to astronomical darkness. [3, 18] 
+* Live Stacking Mode: Calibrates (subtracts Darks/Flats) and aligns incoming sub-exposures on-the-fly, rendering a dynamically updated master image on screen with manual histogram stretching. [3, 4, 14, 19] 
+* Video Mode: High-speed, uncompressed video streaming (typically ROI cropped) optimized for lucky planetary imaging, saving directly to .SER or .AVI formats. [3, 14] 
+
+## 3. Navigation, Planetarium & GoTo
+The app features an interactive SkyAtlas overlay that interfaces natively with equatorial and alt-azimuth telescope mounts: [3, 20] 
+
+* Interactive Sky Viewer: 2D celestial map rendering thousands of deep-sky objects (DSOs), planets, and stars. [20] 
+* "Best Tonight" Engine: A location-aware recommendation list sorting visible sky targets based on altitude curves and current time. [20] 
+* FOVI (Field of View Indicator): Overlays custom bounding boxes on the star map representing the camera sensor's exact scale based on focal length. [20] 
+* Plate Solving (GoTo Auto-Center): Uses specialized localized algorithms to mathematically analyze an image, determine coordinates (RA/Dec) within seconds, and send correction commands to the mount to perfectly center the target. [3, 9, 21] 
+* Virtual Hand Controller: Screenjoystick allowing directional slewing at adjustable tracking speeds (Sidereal, Lunar, Solar). [9] 
+
+## 4. Auto-Guiding Engine [10] 
+Replicates a compact variation of open-source Phd2 guiding: [2] 
+
+* Calibration Routine: Measures how the guide stars drift relative to small motor pulses to calculate the mount's unique tracking backlash and geometry.
+* Auto-Star Selection: Automatically evaluates local SNR and multi-star profiles to lock onto the sharpest guide stars.
+* Real-time Graphing: Renders a scrolling visual plot mapping RA and Dec errors in arcseconds, complete with Total RMS Calculation indicators.
+* Dithering: Deliberately shifts the telescope mount pointing by a few pixels between exposures to combat fixed-pattern sensor noise during stacking. [8, 10, 13, 22, 23] 
+
+## 5. Automated Subsystems & Controls
+Behind the scenes, the app relies heavily on state-machine conditional triggers: [4, 24] 
+
+* Auto-Focus Routines (EAF): Drives electronic focusers through a calculated V-curve profile, measuring HFD values at regular steps to mathematically isolate perfect focus.
+* Triggers: Can automatically initiate refocusing based on temperature drops (ºC), filter changes, or at set time intervals. [3, 8, 25] 
+* Filter Wheel Control (EFW): Assigns custom names to physical filter positions, automated filter rotation, and camera offsets. [8, 9] 
+* Meridian Flip Automation: Monitors telescope positioning relative to the meridian line. Automatically pauses guiding, waits for the target to cross, slews the mount 180 degrees, plate-solves to re-acquire the target, re-calibrates guiding, and resumes the exposure sequence seamlessly. [8, 9, 21] 
+* Post-Run Behaviors: Triggers safety actions upon sequence completion, including parking the mount (Go Home), turning off camera cooling elements, and cutting local device power. [9, 18] 
+
+
+
+* Dynamic Histogram Stretch: 16-bit to 8-bit visual rendering via an interactive black-point, mid-point, and white-point logarithmic slider (critical for displaying faint nebulae on mobile screens).
+* Crosshair & Grid Overlays: Visual assists for rough manual centering or centering calibration.

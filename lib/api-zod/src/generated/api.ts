@@ -730,6 +730,291 @@ export const SaveSettingsResponse = zod.object({
 
 
 /**
+ * @summary Get auto-focus engine status
+ */
+export const GetFocusStatusResponse = zod.object({
+  "mode": zod.enum(['idle', 'running', 'complete', 'failed']),
+  "currentPosition": zod.number(),
+  "targetPosition": zod.number().optional(),
+  "fwhm": zod.number().optional(),
+  "hfd": zod.number().optional(),
+  "temperature": zod.number().optional(),
+  "tempDelta": zod.number().optional(),
+  "lastFocusTime": zod.coerce.date().optional(),
+  "optimalPosition": zod.number().optional(),
+  "stepSize": zod.number(),
+  "steps": zod.number(),
+  "currentStep": zod.number(),
+  "curve": zod.array(zod.object({
+  "position": zod.number(),
+  "fwhm": zod.number(),
+  "hfd": zod.number()
+}))
+})
+
+
+/**
+ * @summary Get V-curve data from last auto-focus run
+ */
+export const GetFocusVCurveResponse = zod.object({
+  "points": zod.array(zod.object({
+  "position": zod.number(),
+  "fwhm": zod.number(),
+  "hfd": zod.number()
+})),
+  "optimalPosition": zod.number().optional(),
+  "minFwhm": zod.number().optional()
+})
+
+
+/**
+ * @summary Start auto-focus routine
+ */
+export const startAutoFocusBodyStepSizeDefault = 200;
+export const startAutoFocusBodyStepsDefault = 11;
+
+export const StartAutoFocusBody = zod.object({
+  "stepSize": zod.number().default(startAutoFocusBodyStepSizeDefault),
+  "steps": zod.number().default(startAutoFocusBodyStepsDefault)
+})
+
+export const StartAutoFocusResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Stop auto-focus routine
+ */
+export const StopAutoFocusResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Get polar alignment routine status
+ */
+export const GetPolarAlignStatusResponse = zod.object({
+  "state": zod.enum(['idle', 'slewing', 'capturing', 'solving', 'adjusting', 'complete', 'failed']),
+  "step": zod.number(),
+  "totalSteps": zod.number(),
+  "altError": zod.number().optional(),
+  "azError": zod.number().optional(),
+  "totalError": zod.number().optional(),
+  "altDirection": zod.enum(['up', 'down']).optional(),
+  "azDirection": zod.enum(['left', 'right']).optional(),
+  "message": zod.string(),
+  "progress": zod.number()
+})
+
+
+/**
+ * @summary Begin polar alignment routine
+ */
+export const StartPolarAlignResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Advance to next step of polar alignment
+ */
+export const AdvancePolarAlignResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Mark alignment as complete
+ */
+export const CompletePolarAlignResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Cancel polar alignment
+ */
+export const StopPolarAlignResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Trigger a plate solve on the latest image
+ */
+export const StartPlateSolveBody = zod.object({
+  "exposure": zod.number().optional(),
+  "gain": zod.number().optional()
+})
+
+export const StartPlateSolveResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Get current plate solve status and result
+ */
+export const GetPlateSolveStatusResponse = zod.object({
+  "state": zod.enum(['idle', 'solving', 'solved', 'failed']),
+  "ra": zod.number().optional(),
+  "dec": zod.number().optional(),
+  "angle": zod.number().optional(),
+  "pixelScale": zod.number().optional(),
+  "fov": zod.string().optional(),
+  "error": zod.string().optional(),
+  "solveTime": zod.number().optional(),
+  "elapsedMs": zod.number().optional(),
+  "matchedStars": zod.number().optional()
+})
+
+
+/**
+ * @summary Get smart power box status and port states
+ */
+export const GetPowerStatusResponse = zod.object({
+  "connected": zod.boolean(),
+  "totalCurrent": zod.number(),
+  "inputVoltage": zod.number(),
+  "dewHeaterA": zod.number(),
+  "dewHeaterB": zod.number(),
+  "temperature": zod.number().optional(),
+  "humidity": zod.number().optional(),
+  "ports": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "enabled": zod.boolean(),
+  "current": zod.number(),
+  "voltage": zod.number(),
+  "watts": zod.number()
+}))
+})
+
+
+/**
+ * @summary Toggle a power port on or off
+ */
+export const TogglePowerPortParams = zod.object({
+  "portId": zod.coerce.string()
+})
+
+export const TogglePowerPortBody = zod.object({
+  "enabled": zod.boolean()
+})
+
+export const TogglePowerPortResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Set dew heater duty cycle
+ */
+export const setDewHeaterBodyDutyMin = 0;
+export const setDewHeaterBodyDutyMax = 100;
+
+
+
+export const SetDewHeaterBody = zod.object({
+  "heater": zod.enum(['A', 'B']),
+  "duty": zod.number().min(setDewHeaterBodyDutyMin).max(setDewHeaterBodyDutyMax)
+})
+
+export const SetDewHeaterResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Jog mount in a direction (virtual hand controller)
+ */
+export const JogMountBody = zod.object({
+  "direction": zod.enum(['N', 'S', 'E', 'W', 'stop']),
+  "rate": zod.number().optional().describe('Arcseconds per second')
+})
+
+export const JogMountResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Get meridian flip state and timing
+ */
+export const GetMeridianFlipStatusResponse = zod.object({
+  "enabled": zod.boolean(),
+  "isPastMeridian": zod.boolean(),
+  "minutesToFlip": zod.number().optional(),
+  "isFlipping": zod.boolean(),
+  "flipOffset": zod.number().optional().describe('Minutes past meridian before flip triggers')
+})
+
+
+/**
+ * @summary Manually trigger meridian flip
+ */
+export const TriggerMeridianFlipResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Get live stacking pipeline status
+ */
+export const GetLiveStackStatusResponse = zod.object({
+  "state": zod.enum(['idle', 'running', 'paused']),
+  "frameCount": zod.number(),
+  "rejectedFrames": zod.number(),
+  "totalExposure": zod.number(),
+  "exposure": zod.number(),
+  "filter": zod.string().optional(),
+  "calibrate": zod.boolean(),
+  "alignmentRms": zod.number().optional(),
+  "lastFrameTime": zod.coerce.date().optional(),
+  "snrImprovement": zod.number().optional()
+})
+
+
+/**
+ * @summary Start live stacking session
+ */
+export const startLiveStackBodyExposureDefault = 120;
+export const startLiveStackBodyCalibrateDefault = true;
+
+export const StartLiveStackBody = zod.object({
+  "exposure": zod.number().default(startLiveStackBodyExposureDefault),
+  "filter": zod.string().optional(),
+  "calibrate": zod.boolean().default(startLiveStackBodyCalibrateDefault)
+})
+
+export const StartLiveStackResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Stop live stacking
+ */
+export const StopLiveStackResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
  * @summary Get sky overview - moon phase, sunrise/sunset, seeing conditions
  */
 export const GetSkyOverviewResponse = zod.object({

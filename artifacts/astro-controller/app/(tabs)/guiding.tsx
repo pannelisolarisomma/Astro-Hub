@@ -8,7 +8,7 @@ import { useGetGuidingStatus, useGetGuidingGraph } from "@workspace/api-client-r
 export default function GuidingScreen() {
   const colors = useColors();
   const { data: status } = useGetGuidingStatus({ query: { refetchInterval: 1000 } });
-  const { data: graph } = useGetGuidingGraph({ query: { params: { limit: 100 } } }, { query: { refetchInterval: 2000, enabled: status?.state === 'Guiding' } });
+  const { data: graph } = useGetGuidingGraph({ limit: 100 }, { query: { refetchInterval: 2000, enabled: status?.state === 'Guiding' } });
 
   const renderGraph = () => {
     if (!graph?.points || graph.points.length === 0) {

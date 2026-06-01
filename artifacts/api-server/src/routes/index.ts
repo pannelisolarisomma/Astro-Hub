@@ -11,6 +11,11 @@ import guidingRouter from "./guiding";
 import sequenceRouter from "./sequence";
 import targetsRouter from "./targets";
 import settingsRouter from "./settings";
+import focusRouter from "./focus";
+import polarAlignRouter from "./polaralign";
+import plateSolveRouter from "./platesolve";
+import powerRouter from "./power";
+import liveStackRouter from "./livestack";
 
 const router: IRouter = Router();
 
@@ -26,5 +31,10 @@ router.use(guidingRouter);
 router.use(sequenceRouter);
 router.use(targetsRouter);
 router.use(settingsRouter);
+router.use(focusRouter);
+router.use(polarAlignRouter);
+router.use(plateSolveRouter);
+router.use(powerRouter);
+router.use(liveStackRouter);
 
 export default router;

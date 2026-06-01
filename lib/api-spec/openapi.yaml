@@ -30,6 +30,16 @@ tags:
     description: Sky target search
   - name: settings
     description: Connection and profile settings
+  - name: focus
+    description: Focuser auto-focus and V-curve
+  - name: polaralign
+    description: Polar alignment assistant
+  - name: platesolve
+    description: Plate solving / GoTo centering
+  - name: power
+    description: Smart power box / 12V DC controls
+  - name: livestack
+    description: Live stacking pipeline
 paths:
   /healthz:
     get:
@@ -709,6 +719,308 @@ paths:
               schema:
                 $ref: "#/components/schemas/AppSettings"
 
+  /focus/status:
+    get:
+      operationId: getFocusStatus
+      tags: [focus]
+      summary: Get auto-focus engine status
+      responses:
+        "200":
+          description: Focus status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusStatus"
+
+  /focus/vcurve:
+    get:
+      operationId: getFocusVCurve
+      tags: [focus]
+      summary: Get V-curve data from last auto-focus run
+      responses:
+        "200":
+          description: V-curve data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCurveData"
+
+  /focus/start:
+    post:
+      operationId: startAutoFocus
+      tags: [focus]
+      summary: Start auto-focus routine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoFocusRequest"
+      responses:
+        "200":
+          description: Started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /focus/stop:
+    post:
+      operationId: stopAutoFocus
+      tags: [focus]
+      summary: Stop auto-focus routine
+      responses:
+        "200":
+          description: Stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /polaralign/status:
+    get:
+      operationId: getPolarAlignStatus
+      tags: [polaralign]
+      summary: Get polar alignment routine status
+      responses:
+        "200":
+          description: PA status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolarAlignStatus"
+
+  /polaralign/start:
+    post:
+      operationId: startPolarAlign
+      tags: [polaralign]
+      summary: Begin polar alignment routine
+      responses:
+        "200":
+          description: Started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /polaralign/advance:
+    post:
+      operationId: advancePolarAlign
+      tags: [polaralign]
+      summary: Advance to next step of polar alignment
+      responses:
+        "200":
+          description: Advanced
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /polaralign/complete:
+    post:
+      operationId: completePolarAlign
+      tags: [polaralign]
+      summary: Mark alignment as complete
+      responses:
+        "200":
+          description: Completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /polaralign/stop:
+    post:
+      operationId: stopPolarAlign
+      tags: [polaralign]
+      summary: Cancel polar alignment
+      responses:
+        "200":
+          description: Stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /platesolve/solve:
+    post:
+      operationId: startPlateSolve
+      tags: [platesolve]
+      summary: Trigger a plate solve on the latest image
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlateSolveRequest"
+      responses:
+        "200":
+          description: Solve started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /platesolve/status:
+    get:
+      operationId: getPlateSolveStatus
+      tags: [platesolve]
+      summary: Get current plate solve status and result
+      responses:
+        "200":
+          description: Solve status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlateSolveStatus"
+
+  /power/status:
+    get:
+      operationId: getPowerStatus
+      tags: [power]
+      summary: Get smart power box status and port states
+      responses:
+        "200":
+          description: Power status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PowerBoxStatus"
+
+  /power/ports/{portId}:
+    post:
+      operationId: togglePowerPort
+      tags: [power]
+      summary: Toggle a power port on or off
+      parameters:
+        - name: portId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PowerPortToggleRequest"
+      responses:
+        "200":
+          description: Port toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /power/dew:
+    post:
+      operationId: setDewHeater
+      tags: [power]
+      summary: Set dew heater duty cycle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DewHeaterRequest"
+      responses:
+        "200":
+          description: Dew heater set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /mount/jog:
+    post:
+      operationId: jogMount
+      tags: [mount]
+      summary: Jog mount in a direction (virtual hand controller)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MountJogRequest"
+      responses:
+        "200":
+          description: Jog command sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /mount/meridianflip/status:
+    get:
+      operationId: getMeridianFlipStatus
+      tags: [mount]
+      summary: Get meridian flip state and timing
+      responses:
+        "200":
+          description: Flip status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeridianFlipStatus"
+
+  /mount/meridianflip/trigger:
+    post:
+      operationId: triggerMeridianFlip
+      tags: [mount]
+      summary: Manually trigger meridian flip
+      responses:
+        "200":
+          description: Flip initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /livestack/status:
+    get:
+      operationId: getLiveStackStatus
+      tags: [livestack]
+      summary: Get live stacking pipeline status
+      responses:
+        "200":
+          description: Stack status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveStackStatus"
+
+  /livestack/start:
+    post:
+      operationId: startLiveStack
+      tags: [livestack]
+      summary: Start live stacking session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiveStackRequest"
+      responses:
+        "200":
+          description: Started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /livestack/stop:
+    post:
+      operationId: stopLiveStack
+      tags: [livestack]
+      summary: Stop live stacking
+      responses:
+        "200":
+          description: Stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
   /sky/overview:
     get:
       operationId: getSkyOverview
@@ -1370,6 +1682,265 @@ components:
         histogramBins:
           type: integer
       required: [mean, median, min, max, stdDev, histogram, histogramBins]
+
+    FocusStatus:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [idle, running, complete, failed]
+        currentPosition:
+          type: integer
+        targetPosition:
+          type: integer
+        fwhm:
+          type: number
+        hfd:
+          type: number
+        temperature:
+          type: number
+        tempDelta:
+          type: number
+        lastFocusTime:
+          type: string
+          format: date-time
+        optimalPosition:
+          type: integer
+        stepSize:
+          type: integer
+        steps:
+          type: integer
+        currentStep:
+          type: integer
+        curve:
+          type: array
+          items:
+            $ref: "#/components/schemas/VCurvePoint"
+      required: [mode, currentPosition, stepSize, steps, currentStep, curve]
+
+    VCurvePoint:
+      type: object
+      properties:
+        position:
+          type: integer
+        fwhm:
+          type: number
+        hfd:
+          type: number
+      required: [position, fwhm, hfd]
+
+    VCurveData:
+      type: object
+      properties:
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/VCurvePoint"
+        optimalPosition:
+          type: integer
+        minFwhm:
+          type: number
+      required: [points]
+
+    AutoFocusRequest:
+      type: object
+      properties:
+        stepSize:
+          type: integer
+          default: 200
+        steps:
+          type: integer
+          default: 11
+      required: []
+
+    PolarAlignStatus:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [idle, slewing, capturing, solving, adjusting, complete, failed]
+        step:
+          type: integer
+        totalSteps:
+          type: integer
+        altError:
+          type: number
+        azError:
+          type: number
+        totalError:
+          type: number
+        altDirection:
+          type: string
+          enum: [up, down]
+        azDirection:
+          type: string
+          enum: [left, right]
+        message:
+          type: string
+        progress:
+          type: number
+      required: [state, step, totalSteps, message, progress]
+
+    PlateSolveRequest:
+      type: object
+      properties:
+        exposure:
+          type: number
+        gain:
+          type: number
+      required: []
+
+    PlateSolveStatus:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [idle, solving, solved, failed]
+        ra:
+          type: number
+        dec:
+          type: number
+        angle:
+          type: number
+        pixelScale:
+          type: number
+        fov:
+          type: string
+        error:
+          type: string
+        solveTime:
+          type: number
+        elapsedMs:
+          type: number
+        matchedStars:
+          type: integer
+      required: [state]
+
+    PowerPort:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        enabled:
+          type: boolean
+        current:
+          type: number
+        voltage:
+          type: number
+        watts:
+          type: number
+      required: [id, name, enabled, current, voltage, watts]
+
+    PowerBoxStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        totalCurrent:
+          type: number
+        inputVoltage:
+          type: number
+        dewHeaterA:
+          type: number
+        dewHeaterB:
+          type: number
+        temperature:
+          type: number
+        humidity:
+          type: number
+        ports:
+          type: array
+          items:
+            $ref: "#/components/schemas/PowerPort"
+      required: [connected, totalCurrent, inputVoltage, dewHeaterA, dewHeaterB, ports]
+
+    PowerPortToggleRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required: [enabled]
+
+    DewHeaterRequest:
+      type: object
+      properties:
+        heater:
+          type: string
+          enum: [A, B]
+        duty:
+          type: number
+          minimum: 0
+          maximum: 100
+      required: [heater, duty]
+
+    MountJogRequest:
+      type: object
+      properties:
+        direction:
+          type: string
+          enum: [N, S, E, W, stop]
+        rate:
+          type: number
+          description: Arcseconds per second
+      required: [direction]
+
+    MeridianFlipStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        isPastMeridian:
+          type: boolean
+        minutesToFlip:
+          type: number
+        isFlipping:
+          type: boolean
+        flipOffset:
+          type: number
+          description: Minutes past meridian before flip triggers
+      required: [enabled, isPastMeridian, isFlipping]
+
+    LiveStackStatus:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [idle, running, paused]
+        frameCount:
+          type: integer
+        rejectedFrames:
+          type: integer
+        totalExposure:
+          type: number
+        exposure:
+          type: number
+        filter:
+          type: string
+        calibrate:
+          type: boolean
+        alignmentRms:
+          type: number
+        lastFrameTime:
+          type: string
+          format: date-time
+        snrImprovement:
+          type: number
+      required: [state, frameCount, rejectedFrames, totalExposure, exposure, calibrate]
+
+    LiveStackRequest:
+      type: object
+      properties:
+        exposure:
+          type: number
+          default: 120
+        filter:
+          type: string
+        calibrate:
+          type: boolean
+          default: true
+      required: []
 
     AppSettings:
       type: object

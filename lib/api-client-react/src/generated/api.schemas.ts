@@ -504,6 +504,214 @@ export interface ImageStats {
   histogramBins: number;
 }
 
+export type FocusStatusMode = typeof FocusStatusMode[keyof typeof FocusStatusMode];
+
+
+export const FocusStatusMode = {
+  idle: 'idle',
+  running: 'running',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
+export interface VCurvePoint {
+  position: number;
+  fwhm: number;
+  hfd: number;
+}
+
+export interface FocusStatus {
+  mode: FocusStatusMode;
+  currentPosition: number;
+  targetPosition?: number;
+  fwhm?: number;
+  hfd?: number;
+  temperature?: number;
+  tempDelta?: number;
+  lastFocusTime?: string;
+  optimalPosition?: number;
+  stepSize: number;
+  steps: number;
+  currentStep: number;
+  curve: VCurvePoint[];
+}
+
+export interface VCurveData {
+  points: VCurvePoint[];
+  optimalPosition?: number;
+  minFwhm?: number;
+}
+
+export interface AutoFocusRequest {
+  stepSize?: number;
+  steps?: number;
+}
+
+export type PolarAlignStatusState = typeof PolarAlignStatusState[keyof typeof PolarAlignStatusState];
+
+
+export const PolarAlignStatusState = {
+  idle: 'idle',
+  slewing: 'slewing',
+  capturing: 'capturing',
+  solving: 'solving',
+  adjusting: 'adjusting',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
+export type PolarAlignStatusAltDirection = typeof PolarAlignStatusAltDirection[keyof typeof PolarAlignStatusAltDirection];
+
+
+export const PolarAlignStatusAltDirection = {
+  up: 'up',
+  down: 'down',
+} as const;
+
+export type PolarAlignStatusAzDirection = typeof PolarAlignStatusAzDirection[keyof typeof PolarAlignStatusAzDirection];
+
+
+export const PolarAlignStatusAzDirection = {
+  left: 'left',
+  right: 'right',
+} as const;
+
+export interface PolarAlignStatus {
+  state: PolarAlignStatusState;
+  step: number;
+  totalSteps: number;
+  altError?: number;
+  azError?: number;
+  totalError?: number;
+  altDirection?: PolarAlignStatusAltDirection;
+  azDirection?: PolarAlignStatusAzDirection;
+  message: string;
+  progress: number;
+}
+
+export interface PlateSolveRequest {
+  exposure?: number;
+  gain?: number;
+}
+
+export type PlateSolveStatusState = typeof PlateSolveStatusState[keyof typeof PlateSolveStatusState];
+
+
+export const PlateSolveStatusState = {
+  idle: 'idle',
+  solving: 'solving',
+  solved: 'solved',
+  failed: 'failed',
+} as const;
+
+export interface PlateSolveStatus {
+  state: PlateSolveStatusState;
+  ra?: number;
+  dec?: number;
+  angle?: number;
+  pixelScale?: number;
+  fov?: string;
+  error?: string;
+  solveTime?: number;
+  elapsedMs?: number;
+  matchedStars?: number;
+}
+
+export interface PowerPort {
+  id: string;
+  name: string;
+  enabled: boolean;
+  current: number;
+  voltage: number;
+  watts: number;
+}
+
+export interface PowerBoxStatus {
+  connected: boolean;
+  totalCurrent: number;
+  inputVoltage: number;
+  dewHeaterA: number;
+  dewHeaterB: number;
+  temperature?: number;
+  humidity?: number;
+  ports: PowerPort[];
+}
+
+export interface PowerPortToggleRequest {
+  enabled: boolean;
+}
+
+export type DewHeaterRequestHeater = typeof DewHeaterRequestHeater[keyof typeof DewHeaterRequestHeater];
+
+
+export const DewHeaterRequestHeater = {
+  A: 'A',
+  B: 'B',
+} as const;
+
+export interface DewHeaterRequest {
+  heater: DewHeaterRequestHeater;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  duty: number;
+}
+
+export type MountJogRequestDirection = typeof MountJogRequestDirection[keyof typeof MountJogRequestDirection];
+
+
+export const MountJogRequestDirection = {
+  N: 'N',
+  S: 'S',
+  E: 'E',
+  W: 'W',
+  stop: 'stop',
+} as const;
+
+export interface MountJogRequest {
+  direction: MountJogRequestDirection;
+  /** Arcseconds per second */
+  rate?: number;
+}
+
+export interface MeridianFlipStatus {
+  enabled: boolean;
+  isPastMeridian: boolean;
+  minutesToFlip?: number;
+  isFlipping: boolean;
+  /** Minutes past meridian before flip triggers */
+  flipOffset?: number;
+}
+
+export type LiveStackStatusState = typeof LiveStackStatusState[keyof typeof LiveStackStatusState];
+
+
+export const LiveStackStatusState = {
+  idle: 'idle',
+  running: 'running',
+  paused: 'paused',
+} as const;
+
+export interface LiveStackStatus {
+  state: LiveStackStatusState;
+  frameCount: number;
+  rejectedFrames: number;
+  totalExposure: number;
+  exposure: number;
+  filter?: string;
+  calibrate: boolean;
+  alignmentRms?: number;
+  lastFrameTime?: string;
+  snrImprovement?: number;
+}
+
+export interface LiveStackRequest {
+  exposure?: number;
+  filter?: string;
+  calibrate?: boolean;
+}
+
 export interface AppSettings {
   indiHost?: string;
   indiPort?: number;

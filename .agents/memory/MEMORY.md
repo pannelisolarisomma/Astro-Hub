@@ -1,0 +1,3 @@
+- [Orval mutation call shape](orval-mutation-shape.md) — all generated mutations need `{ data: RequestBody }` not flat fields; path-param mutations add params at top level: `{ portId, data: Body }`
+- [Orval query hook partial fix](orval-query-partial.md) — generated UseQueryOptions must be wrapped with Partial<> via sed; then `tsc --build` the lib before typecheck picks it up
+- [Orval query param hooks](orval-query-params.md) — hooks with URL query params take `params` as first arg, options as second: `useHook({ limit: 100 }, { query: { refetchInterval: n } })`
